@@ -273,6 +273,23 @@ footer {
   width: 100vw !important;
   max-width: none !important;
     }
+  
+    .auto-releases{margin-top:58px}
+    .auto-releases-head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+    .auto-releases-head .eyebrow{margin-bottom:10px}
+    .auto-releases-head p{font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+    .release-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .release-card{border:1px solid rgba(70,75,58,.2);background:rgba(255,255,255,.22);overflow:hidden}
+    .release-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#d8d1c3}
+    .release-info{padding:17px}
+    .release-title{font-size:18px;line-height:1.3;min-height:48px}
+    .release-date{font-size:9px;letter-spacing:.13em;text-transform:uppercase;opacity:.65;margin:9px 0 16px}
+    .release-button{display:inline-flex;align-items:center;border:1px solid currentColor;padding:12px 15px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+    .release-button:hover{background:#414a39;color:#fff}
+    .release-status{font-size:12px;opacity:.7;margin-top:15px}
+    @media(max-width:760px){.release-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.release-info{padding:12px}.release-title{font-size:15px;min-height:56px}.release-button{font-size:9px;padding:10px}}
+    @media(max-width:430px){.release-grid{grid-template-columns:1fr 1fr}.release-card img{aspect-ratio:1.4}}
+
   </style>
 </head>
 <body>
@@ -326,6 +343,15 @@ footer {
           <a class="pill" href="https://open.spotify.com/artist/3paZk95ZHpgLlmn7IWOjGT?si=GZYehtN6Rxmw1u2jGMjpKg" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a>
           <a class="pill" href="https://youtube.com/@sameerbaberwal7200?si=YC0tysyqQqmnvEKj" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
         </div>
+      </div>
+
+      <div class="auto-releases" aria-live="polite">
+        <div class="auto-releases-head">
+          <div><div class="eyebrow">Latest uploads · YouTube</div><h3>Listen to my music.</h3></div>
+          <p>Every song. One place.</p>
+        </div>
+        <div id="youtube-releases" class="release-grid"><p class="release-status">Loading latest songs…</p></div>
+        <p id="youtube-release-status" class="release-status">Latest public uploads from my YouTube channel.</p>
       </div>
     </section>
 
@@ -479,5 +505,32 @@ footer {
     <div class="copyright"><span>© <span id="year"></span> SAMEER BABERWAL</span><span>JUST A SOUL WITH A STORY TO TELL.</span></div>
   </footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+
+  <script>
+  (async function(){
+    const grid=document.getElementById('youtube-releases');
+    const status=document.getElementById('youtube-release-status');
+    if(!grid) return;
+    try{
+      const response=await fetch('./data/music.json?ts='+Date.now(),{cache:'no-store'});
+      if(!response.ok) throw new Error('Music list is not ready');
+      const data=await response.json();
+      const videos=(data.videos||[]).filter(v=>v.id&&v.title);
+      if(!videos.length) throw new Error('No public uploads found yet');
+      grid.innerHTML=videos.map(v=>{
+        const url='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);
+        const thumb=v.thumbnail||('https://i.ytimg.com/vi/'+encodeURIComponent(v.id)+'/hqdefault.jpg');
+        const title=String(v.title).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        const date=v.upload_date?String(v.upload_date).replace(/^(\d{4})(\d{2})(\d{2})$/,'$3.$2.$1'):'';
+        return '<article class="release-card"><a href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="Listen to '+title+' on YouTube"><img src="'+thumb+'" alt="'+title+' cover art" loading="lazy"></a><div class="release-info"><div class="release-title">'+title+'</div><div class="release-date">'+date+'</div><a class="release-button" href="'+url+'" target="_blank" rel="noopener noreferrer">Listen Now ↗</a></div></article>';
+      }).join('');
+      status.textContent='Automatically synced from the Sameer Baberwal YouTube channel.';
+    }catch(error){
+      grid.innerHTML='<p class="release-status">New releases will appear here automatically after the first sync.</p>';
+      status.textContent='Latest public uploads will appear here after the first successful sync.';
+    }
+  })();
+  </script>
+
 </body>
 </html>
