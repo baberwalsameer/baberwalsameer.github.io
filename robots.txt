@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://baberwalsameer.github.io/sitemap.xml
