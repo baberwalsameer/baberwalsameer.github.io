@@ -1,6 +1,10 @@
 name: Sync YouTube Music
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/sync_youtube.py"
+      - ".github/workflows/sync-youtube.yml"
   schedule:
     - cron: "17 */6 * * *"
 permissions:
