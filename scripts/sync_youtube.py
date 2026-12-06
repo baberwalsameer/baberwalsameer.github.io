@@ -5,30 +5,29 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 
-CHANNELS = [
-    {
-        "url": "https://www.youtube.com/@sameerbaberwal7200/videos",
-        "type": "yt-dlp",
-    },
-    {
-        "url": "https://www.youtube.com/channel/UCBvmOrdVxqDwSFr2VZZg43Q",
-        "type": "rss",
-        "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBvmOrdVxqDwSFr2VZZg43Q",
-    },
-]
+PERSONAL_CHANNEL = "https://www.youtube.com/@sameerbaberwal7200/videos"
+TOPIC_CHANNEL = "https://www.youtube.com/channel/UCBvmOrdVxqDwSFr2VZZg43Q"
+TOPIC_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCBvmOrdVxqDwSFr2VZZg43Q"
 
-def fetch_with_ytdlp(channel_url):
+def fetch_with_ytdlp(channel_url, topic=False):
     command = [
         sys.executable, "-m", "yt_dlp",
         "--flat-playlist",
         "--dump-single-json",
         "--playlist-end", "50",
-        channel_url,
+        "--no-warnings",
     ]
-    raw = subprocess.check_output(
-        command, text=True, stderr=subprocess.PIPE, timeout=240
+    if topic:
+        command += ["--extractor-args", "youtube:player_client=android,web"]
+        channel_url = TOPIC_CHANNEL + "/videos"
+    command.append(channel_url)
+    result = subprocess.run(
+        command, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, timeout=240
     )
-    channel = json.loads(raw)
+    if result.returncode != 0:
+        raise RuntimeError((result.stderr or result.stdout or "yt-dlp failed")[-1600:])
+    channel = json.loads(result.stdout)
     videos = []
     for item in channel.get("entries") or []:
         if not item or not item.get("id"):
@@ -39,18 +38,16 @@ def fetch_with_ytdlp(channel_url):
             "title": item.get("title") or "Untitled",
             "thumbnail": item.get("thumbnail") or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg",
             "upload_date": item.get("upload_date") or "",
-            "source": channel_url,
+            "source": TOPIC_CHANNEL if topic else PERSONAL_CHANNEL,
         })
     return videos
 
-def fetch_with_rss(feed_url, channel_url):
+def fetch_topic_rss():
     request = urllib.request.Request(
-        feed_url,
-        headers={"User-Agent": "Mozilla/5.0"}
+        TOPIC_FEED, headers={"User-Agent": "Mozilla/5.0"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:
-        xml_data = response.read()
-    root = ET.fromstring(xml_data)
+        root = ET.fromstring(response.read())
     ns = {
         "atom": "http://www.w3.org/2005/Atom",
         "yt": "http://www.youtube.com/xml/schemas/2015",
@@ -61,15 +58,14 @@ def fetch_with_rss(feed_url, channel_url):
         video_id = entry.findtext("yt:videoId", default="", namespaces=ns)
         if not video_id:
             continue
-        title = entry.findtext("atom:title", default="Untitled", namespaces=ns)
-        published = entry.findtext("atom:published", default="", namespaces=ns)
         thumb = entry.find("media:group/media:thumbnail", ns)
+        published = entry.findtext("atom:published", default="", namespaces=ns)
         videos.append({
             "id": video_id,
-            "title": title,
+            "title": entry.findtext("atom:title", default="Untitled", namespaces=ns),
             "thumbnail": thumb.get("url") if thumb is not None else f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg",
             "upload_date": published[:10].replace("-", "") if published else "",
-            "source": channel_url,
+            "source": TOPIC_CHANNEL,
         })
     return videos
 
@@ -77,21 +73,36 @@ combined = []
 seen = set()
 errors = []
 
-for channel in CHANNELS:
+def add(videos):
+    for video in videos:
+        if video["id"] not in seen:
+            seen.add(video["id"])
+            combined.append(video)
+
+try:
+    personal = fetch_with_ytdlp(PERSONAL_CHANNEL)
+    print(f"Personal channel: {len(personal)} videos")
+    add(personal)
+except Exception as exc:
+    errors.append(f"Personal channel sync failed: {exc}")
+    print(errors[-1], file=sys.stderr)
+
+topic_videos = []
+try:
+    topic_videos = fetch_with_ytdlp(TOPIC_CHANNEL, topic=True)
+    print(f"Topic channel via yt-dlp: {len(topic_videos)} videos")
+except Exception as exc:
+    print(f"Topic yt-dlp lookup failed: {exc}", file=sys.stderr)
+
+if not topic_videos:
     try:
-        if channel["type"] == "rss":
-            channel_videos = fetch_with_rss(channel["feed"], channel["url"])
-        else:
-            channel_videos = fetch_with_ytdlp(channel["url"])
-        print(f"Found {len(channel_videos)} videos in {channel['url']}")
-        for video in channel_videos:
-            if video["id"] not in seen:
-                seen.add(video["id"])
-                combined.append(video)
+        topic_videos = fetch_topic_rss()
+        print(f"Topic channel via RSS: {len(topic_videos)} videos")
     except Exception as exc:
-        message = f"Could not sync {channel['url']}: {exc}"
-        print(message, file=sys.stderr)
-        errors.append(message)
+        errors.append(f"Topic RSS sync failed: {exc}")
+        print(errors[-1], file=sys.stderr)
+
+add(topic_videos)
 
 if not combined:
     raise RuntimeError("No videos could be synced from any configured channel.")
@@ -99,12 +110,10 @@ if not combined:
 pathlib.Path("data").mkdir(exist_ok=True)
 pathlib.Path("data/music.json").write_text(
     json.dumps(
-        {"channels": [channel["url"] for channel in CHANNELS], "videos": combined},
+        {"channels": [PERSONAL_CHANNEL, TOPIC_CHANNEL], "videos": combined},
         ensure_ascii=False,
         indent=2,
     ) + "\n",
     encoding="utf-8",
 )
-print(f"Synced {len(combined)} unique public videos.")
-if errors:
-    print(f"Warning: {len(errors)} channel(s) could not be synced.", file=sys.stderr)
+print(f"Synced {len(combined)} unique public videos; Topic channel contributed {len(topic_videos)}.")
