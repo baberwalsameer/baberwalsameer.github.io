@@ -1,65 +1,78 @@
 {
-  "channel": "https://www.youtube.com/@sameerbaberwal7200/videos",
+  "channels": [
+    "https://www.youtube.com/@sameerbaberwal7200/videos",
+    "https://www.youtube.com/channel/UCBvmOrdVxqDwSFr2VZZg43Q"
+  ],
   "videos": [
     {
       "id": "DK_ur6hL2tU",
       "title": "Naina Na Hatde ❤️ | A Soulful Sufi Love Song | Sameer Baberwal | Official Audio",
       "thumbnail": "https://i.ytimg.com/vi/DK_ur6hL2tU/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "kIvFdnzm2Sg",
       "title": "AAKHIRI MAKAAN (Official Video) - Sameer Baberwal| Most Heart Touching Song 2026 💔",
       "thumbnail": "https://i.ytimg.com/vi/kIvFdnzm2Sg/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "Izr0g-XLtAk",
       "title": "Zameen Par Aasman - Sameer | Official Video | Emotional Love Song 2026",
       "thumbnail": "https://i.ytimg.com/vi/Izr0g-XLtAk/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "pMivkU4BhE4",
       "title": "Ek Aakhri Dafa - Sameer | Official Music Video | Heart-Touching Song 2026",
       "thumbnail": "https://i.ytimg.com/vi/pMivkU4BhE4/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "t1x2u-Mijcc",
       "title": "Hasrat (हसरत) - Original Song | [Tera Naam] | Emotional Acoustic Hindi Song for broken 💔",
       "thumbnail": "https://i.ytimg.com/vi/t1x2u-Mijcc/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "V9OGrMRN9fE",
       "title": "NISHAAN (निशान) - A Heart touching Love Song | Sameer Verma (Original)",
       "thumbnail": "https://i.ytimg.com/vi/V9OGrMRN9fE/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "k6eGrDqlP7A",
       "title": "अंदर समंदर - समीर ",
       "thumbnail": "https://i.ytimg.com/vi/k6eGrDqlP7A/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "QThm-tQZVtQ",
       "title": "अधूरी तस्वीर - समीर ",
       "thumbnail": "https://i.ytimg.com/vi/QThm-tQZVtQ/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "yPy9MPSLncQ",
       "title": "सुखी कलम - समीर ",
       "thumbnail": "https://i.ytimg.com/vi/yPy9MPSLncQ/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     },
     {
       "id": "qXwRVvuH6YA",
       "title": "Tera Aksh - Sameer",
       "thumbnail": "https://i.ytimg.com/vi/qXwRVvuH6YA/hqdefault.jpg",
-      "upload_date": ""
+      "upload_date": "",
+      "source": "https://www.youtube.com/@sameerbaberwal7200/videos"
     }
   ]
 }
