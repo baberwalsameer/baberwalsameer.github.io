@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 PERSONAL_CHANNEL = "https://www.youtube.com/@sameerbaberwal7200/videos"
 TOPIC_CHANNEL = "https://www.youtube.com/channel/UCBvmOrdVxqDwSFr2VZZg43Q"
 TOPIC_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCBvmOrdVxqDwSFr2VZZg43Q"
+TOPIC_SAMPLE_VIDEO = "https://www.youtube.com/watch?v=RnWmDx9g3cE"
 
 def fetch_with_ytdlp(channel_url, topic=False):
     command = [
@@ -72,6 +73,36 @@ def fetch_topic_rss():
         })
     return videos
 
+def fetch_sample_topic_video():
+    command = [
+        sys.executable, "-m", "yt_dlp",
+        "--dump-single-json", "--no-warnings",
+        TOPIC_SAMPLE_VIDEO,
+    ]
+    result = subprocess.run(
+        command, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, timeout=120
+    )
+    if result.returncode != 0:
+        raise RuntimeError((result.stderr or result.stdout or "video lookup failed")[-1200:])
+    item = json.loads(result.stdout)
+    print(
+        "Sample video metadata: "
+        f"title={item.get('title')!r}; "
+        f"uploader={item.get('uploader')!r}; "
+        f"channel={item.get('channel')!r}; "
+        f"channel_id={item.get('channel_id')!r}; "
+        f"artist={item.get('artist')!r}"
+    )
+    video_id = item.get("id") or "RnWmDx9g3cE"
+    return [{
+        "id": video_id,
+        "title": item.get("title") or "Sameer Baberwal",
+        "thumbnail": item.get("thumbnail") or f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg",
+        "upload_date": item.get("upload_date") or "",
+        "source": TOPIC_CHANNEL,
+    }]
+
 combined = []
 seen = set()
 errors = []
@@ -113,6 +144,13 @@ if not topic_videos:
         print(errors[-1], file=sys.stderr)
 
 add(topic_videos)
+
+try:
+    sample_track = fetch_sample_topic_video()
+    add(sample_track)
+    print("Added the user-shared Topic track to the website list.")
+except Exception as exc:
+    print(f"Sample Topic track lookup failed: {exc}", file=sys.stderr)
 
 if not combined:
     raise RuntimeError("No videos could be synced from any configured channel.")
