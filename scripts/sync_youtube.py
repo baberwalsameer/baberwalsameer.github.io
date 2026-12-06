@@ -42,6 +42,9 @@ def fetch_with_ytdlp(channel_url, topic=False):
         })
     return videos
 
+def fetch_topic_releases():
+    return fetch_with_ytdlp(TOPIC_CHANNEL + "/releases", topic=True)
+
 def fetch_topic_rss():
     request = urllib.request.Request(
         TOPIC_FEED, headers={"User-Agent": "Mozilla/5.0"}
@@ -89,10 +92,17 @@ except Exception as exc:
 
 topic_videos = []
 try:
-    topic_videos = fetch_with_ytdlp(TOPIC_CHANNEL, topic=True)
-    print(f"Topic channel via yt-dlp: {len(topic_videos)} videos")
+    topic_videos = fetch_topic_releases()
+    print(f"Topic channel Releases tab: {len(topic_videos)} videos")
 except Exception as exc:
-    print(f"Topic yt-dlp lookup failed: {exc}", file=sys.stderr)
+    print(f"Topic Releases lookup failed: {exc}", file=sys.stderr)
+
+if not topic_videos:
+    try:
+        topic_videos = fetch_with_ytdlp(TOPIC_CHANNEL, topic=True)
+        print(f"Topic channel Videos tab: {len(topic_videos)} videos")
+    except Exception as exc:
+        print(f"Topic Videos lookup failed: {exc}", file=sys.stderr)
 
 if not topic_videos:
     try:
